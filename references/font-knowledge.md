@@ -71,9 +71,6 @@ Low-contrast geometric sans with slightly rounded terminals. Modern but neutral.
 **Plus Jakarta Sans** — Tokotype. OFL / Google Fonts. Variable font.
 Geometric sans with friendly, rounded quality. Wider letterforms. Emerged as a popular Inter alternative in 2023-2025. Best for: modern SaaS, fintech, approachable dashboards.
 
-**Geist Sans** — Vercel / Basement Studio. OFL (not on Google Fonts).
-Neo-grotesque designed for developer tooling. Tight spacing, clean geometry. Pairs natively with Geist Mono. Best for: developer-facing products, Next.js ecosystem.
-
 **IBM Plex Sans** — Mike Abbink / Bold Monday. OFL / Google Fonts. Variable font.
 Grotesque sans with subtle humanist touches. Distinctive slotted counters. Part of the Plex superfamily. Best for: enterprise/corporate interfaces, design systems needing gravitas.
 
@@ -108,9 +105,6 @@ Pioneered code ligatures. Comprehensive ligature set. Slightly narrower than Jet
 **Source Code Pro** — Paul D. Hunt / Adobe. OFL / Google Fonts. Variable font.
 Clean, no ligatures (some developers prefer this). Excellent character disambiguation. Part of Source superfamily. Best for: code display where ligatures are unwanted.
 
-**Geist Mono** — Vercel / Basement Studio. OFL.
-Modern monospace for the Vercel ecosystem. Pairs with Geist Sans. Best for: developer-facing products in the Next.js ecosystem.
-
 ### Display / Heading Fonts
 
 **Fraunces** — Undercase Type. OFL / Google Fonts. Variable font with weight, optical size, "wonk", and softness axes.
@@ -124,9 +118,6 @@ Geometric sans with futuristic quality. Wide weight range. Best for: tech header
 
 **Space Grotesk** — Florian Karsten. OFL / Google Fonts. Variable font.
 Proportional counterpart to Space Mono. Angular terminals, retro-futuristic. Best for: tech brands, developer marketing.
-
-**Fontshare display fonts** (Cabinet Grotesk, General Sans, Satoshi) — Indian Type Foundry.
-Free for personal and commercial use (not OFL — check terms). High-quality display fonts that look commercial. Popular 2023-2025. Self-host only; not on Google Fonts.
 
 ### Japanese Web Fonts
 
@@ -177,7 +168,6 @@ The real rule: you need as many typefaces as you have distinct communicative reg
 - **Source Sans 3 + Source Serif 4 + Source Code Pro** — Adobe's superfamily
 - **IBM Plex Sans + IBM Plex Serif + IBM Plex Mono** — more distinctive than Source
 - **Noto Sans + Noto Serif + Noto Sans Mono** — universal, every script including CJK
-- **Geist Sans + Geist Mono** — purpose-built for developer products
 
 #### Sans UI + Serif body (editorial pattern)
 - **Inter + Literata** — the modern default. Inter for chrome, Literata for articles.
@@ -187,7 +177,6 @@ The real rule: you need as many typefaces as you have distinct communicative reg
 
 #### Sans heading + sans body
 - **Sora or Space Grotesk (headings) + Inter or Source Sans (body)** — distinctive display + neutral workhorse.
-- **Cabinet Grotesk (headings) + Inter (body)** — Fontshare display + Google Fonts body.
 
 #### Display serif + sans body
 - **Playfair Display + Source Sans 3** — classic editorial. High-contrast display + humanist sans.
@@ -195,7 +184,6 @@ The real rule: you need as many typefaces as you have distinct communicative reg
 
 #### Monospace in context
 - **JetBrains Mono + Inter** — the standard for developer tools and documentation.
-- **Geist Mono + Geist Sans** — cohesive Vercel ecosystem pairing.
 
 ### Category Pairing Compatibility
 
@@ -361,10 +349,10 @@ The antidote: make choices that reflect a specific opinion. Use a font because y
 | SaaS / dashboard | Inter or Source Sans. System monospace for data. `optional` loading. |
 | Editorial / blog | Literata or Charter body + Inter UI. `swap` for body font. |
 | Marketing / landing | Plus Jakarta Sans or DM Sans + display heading. 2 fonts max. |
-| Developer docs | Inter or Geist Sans + JetBrains Mono or Geist Mono. |
+| Developer docs | Inter + JetBrains Mono. |
 | E-commerce | Source Sans (neutral) or IBM Plex (authoritative). Avoid personality. |
 | Japanese-primary | Noto Sans JP (UI) + Shippori Mincho (reading). Always subset. |
-| Portfolio / creative | Commercial foundry font or distinctive Fontshare option. This is where personality matters most. |
+| Portfolio / creative | Commercial foundry font or distinctive Google Fonts option (Fraunces, Space Grotesk). This is where personality matters most. |
 
 ### Font Selection Decision Tree
 
@@ -372,6 +360,6 @@ The antidote: make choices that reflect a specific opinion. Use a font because y
 2. **Is this a reading surface?** → Use a serif with an optical size axis (Literata, Source Serif 4, Newsreader). Pair with a neutral sans for UI chrome.
 3. **Is this a data/UI surface?** → Inter, Source Sans, or IBM Plex Sans. One family, multiple weights. Skip the serif.
 4. **Is this brand/marketing?** → Pick one distinctive font for display/headings, one neutral font for body. Two fonts maximum.
-5. **Is this developer-facing?** → Geist or Inter for UI, JetBrains Mono or Geist Mono for code. Done.
+5. **Is this developer-facing?** → Inter for UI, JetBrains Mono for code. Done.
 6. **Is performance the top priority?** → System font stack. Zero loading cost.
 7. **Unsure?** → Source superfamily (Sans + Serif + Code). It covers every register and the fonts were designed to work together.

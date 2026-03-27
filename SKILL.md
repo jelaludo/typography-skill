@@ -468,6 +468,9 @@ When starting a new web project, generate this token file as the typography foun
   --lh-label:    1.3;
   --lh-body-ja:  1.7;
 
+  /* Japanese font stack */
+  --font-ja: 'Hiragino Kaku Gothic ProN', 'Yu Gothic', '游ゴシック体', YuGothic, 'Meiryo', 'Noto Sans JP', sans-serif;
+
   /* Color — light */
   --color-text:           #1a1a1a;
   --color-text-secondary: #595959;
@@ -529,10 +532,7 @@ h3 { font-size: clamp(18px, 1.5vw + 14px, 25px); line-height: var(--lh-subhead);
   line-break: strict;
   word-break: keep-all;
   overflow-wrap: break-word;
-  font-family:
-    'Hiragino Kaku Gothic ProN', 'ヒラギノ角ゴ ProN',
-    'Yu Gothic', '游ゴシック体', YuGothic,
-    'Noto Sans JP', sans-serif;
+  font-family: var(--font-ja);
 }
 
 :lang(ja) h1, :lang(ja) h2, :lang(ja) h3 {
