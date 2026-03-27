@@ -35,7 +35,8 @@ When starting a new page, component, or document:
 3. **Set the reading container.** Every text-bearing surface gets a `max-width` constraint. No exceptions.
 4. **Ship both color schemes.** Default to `prefers-color-scheme`. Never force one mode.
 5. **Verify mobile.** Viewport meta tag, fluid font sizes via `clamp()`, touch targets ≥ 44px.
-6. **Write the project ledger.** Create `TYPOGRAPHY.md` in the project root (see section 7).
+6. **Reader controls.** For reading-focused interfaces, provide user-facing font size control (e.g., 3 steps: small/default/large via a `--fs-scale` CSS variable multiplier). For Japanese content, offer horizontal/vertical mode toggle with per-content persistence.
+7. **Write the project ledger.** Create `TYPOGRAPHY.md` in the project root (see section 7).
 
 ### Review — Existing Project
 
@@ -50,7 +51,9 @@ When auditing existing CSS, HTML, or rendered output:
 7. **Type scale** — are there more than 6 distinct sizes? Is the ratio consistent?
 8. **Mobile** — viewport meta present? Touch targets ≥ 44px?
 9. **Prohibitions** — scan for every item in section 4.
-10. **Write the project ledger.** Create or update `TYPOGRAPHY.md` in the project root (see section 7).
+10. **Vertical text** — if Japanese content uses `writing-mode: vertical-rl`: is `text-align` set to `start` (not `justify`)? Is column height capped (~22em)? Is `width: max-content` set? Is `overflow-x: hidden` absent from body?
+11. **Reader controls** — for reading interfaces: is font size adjustable? For Japanese: is writing mode toggleable with persistence?
+12. **Write the project ledger.** Create or update `TYPOGRAPHY.md` in the project root (see section 7).
 
 Report each finding with: **property**, **current value**, **correct value**, **why**.
 
@@ -237,19 +240,20 @@ Long H1s dilute the message. Cap hero text at ~35 characters.
 
 **First action:** verify `lang="ja"` is set on `<html>` or the containing element. Without it, browser-level typography features (kinsoku, auto-phrase, text-autospace) do not activate.
 
-### 3.1 Block Defaults
+### 3.1 Block Defaults (Horizontal)
 ```css
 :lang(ja) {
   max-width: min(90vw, 38em);    /* em, not ch — ch measures ASCII '0' */
   line-height: 1.7;              /* kanji have no ascenders/descenders */
   letter-spacing: 0.05em;        /* aids character discrimination */
-  text-align: justify;           /* no word spaces = no rivers */
+  text-align: justify;           /* horizontal only — no word spaces = no rivers */
   text-align-last: left;
   line-break: strict;            /* JIS X 4051 kinsoku */
   word-break: keep-all;
   overflow-wrap: break-word;
 }
 ```
+Note: `text-align: justify` applies to horizontal mode only. In vertical mode (`writing-mode: vertical-rl`), use `text-align: start` — justify stretches short columns to fill the height. See §3.8.
 
 ### 3.2 Headings
 ```css
@@ -320,17 +324,66 @@ Japanese fonts are 2MB+. Always subset:
 }
 ```
 
-### 3.8 Rule Inversions Summary
-| Property | Latin | Japanese |
-|----------|-------|----------|
-| CPL target | 60–65 | 30–40 |
-| Width unit | `ch` | `em` |
-| Line-height (body) | 1.5 | 1.7 |
-| Letter-spacing (body) | 0 | 0.05em |
-| Text alignment | left | justify |
-| Italics | available | never — use weight or text-emphasis |
-| `word-break` | default | `keep-all` |
-| `line-break` | default | `strict` |
+### 3.8 Vertical Text (縦書き Tategaki)
+
+Vertical Japanese text uses `writing-mode: vertical-rl` — columns flow top-to-bottom, right-to-left. This inverts many layout assumptions. Everything below was learned through implementation, not theory.
+
+**When to offer vertical mode:** Reading interfaces serving Japanese literary or editorial content should offer both horizontal and vertical as a reader preference, with per-content persistence (localStorage). Vertical is not purely an author decision — it is a legitimate reader choice for Japanese.
+
+```css
+/* Vertical reading container */
+.vertical-content {
+  writing-mode: vertical-rl;
+  max-width: none;                         /* width is unconstrained — content flows horizontally */
+  width: max-content;                      /* REQUIRED — auto collapses in flex contexts */
+  height: min(calc(100dvh - 7rem), 22em);  /* 20 chars/column ≈ genkōyōshi standard */
+  font-family: var(--font-ja);
+  line-height: var(--lh-body-ja);
+  letter-spacing: 0.05em;
+  text-align: start;                       /* NOT justify — justify stretches short columns */
+}
+
+/* Scroll container for vertical text */
+.vertical-scroll {
+  overflow-y: hidden;
+  overflow-x: auto;                        /* horizontal scroll = "read forward" */
+  -webkit-overflow-scrolling: touch;
+  display: flex;
+  justify-content: center;                 /* center when content is shorter than viewport */
+  align-items: center;                     /* vertical centering of capped-height columns */
+}
+```
+
+**Critical implementation traps:**
+
+| Trap | Why it breaks | Fix |
+|------|--------------|-----|
+| `height` controls column length, not `max-width` | Axis inversion — vertical-rl swaps the meaning of width/height | Use `height` to cap characters per column |
+| `width: auto` on vertical content | Collapses to zero in flex contexts | Use `width: max-content` |
+| `display: flex` on parent | Constrains vertical-rl children unpredictably | Use `display: block`, or add `flex-shrink: 0` on the vertical child |
+| `body { overflow-x: hidden }` | Common CSS reset clips vertical-rl overflow entirely | Remove or scope the reset; never apply globally when vertical text is present |
+| `text-align: justify` | Stretches short columns vertically to fill the height | Use `text-align: start` for vertical mode |
+| No scroll affordance | Users don't expect horizontal scrolling — "read forward" direction is invisible | Add a scroll hint (fade-out indicator) or swipe gesture cue |
+| Column height shorter than viewport | Text block hangs at top of viewport | Center vertically with flex `align-items: center` |
+
+**Column height target:** 20 characters per column ≈ 22em (with 0.05em letter-spacing). This follows the genkōyōshi (原稿用紙) manuscript paper standard. It is the vertical equivalent of `max-width: 65ch` for horizontal Latin text.
+
+### 3.9 Rule Inversions Summary
+
+| Property | Latin | Japanese (horizontal) | Japanese (vertical) |
+|----------|-------|-----------------------|---------------------|
+| CPL target | 60–65 | 30–40 | 20 chars/column |
+| Column constraint | `max-width` | `max-width: 38em` | `height: 22em` |
+| Width unit | `ch` | `em` | `em` |
+| Line-height (body) | 1.5 | 1.7 | 1.7 |
+| Letter-spacing (body) | 0 | 0.05em | 0.05em |
+| Text alignment | left | justify | start |
+| Overflow/scroll | vertical | vertical | horizontal (right-to-left) |
+| Container width | constrained | constrained | `max-content` |
+| Parent layout | flex works | flex works | block safer |
+| Italics | available | never — use weight or text-emphasis | never |
+| `word-break` | default | `keep-all` | `keep-all` |
+| `line-break` | default | `strict` | `strict` |
 
 ---
 
@@ -357,8 +410,11 @@ These are categorical. Flag as errors when auditing. Never produce them when gen
 4. Omitting `lang="ja"` — mandatory for correct rendering
 5. Full Japanese font without subsetting — 2MB+ unacceptable
 6. Default browser font for Japanese — MS Mincho is unusable
-7. `text-align: justify` without `text-align-last: left`
+7. `text-align: justify` without `text-align-last: left` (horizontal only)
 8. Ignoring punctuation spacing — full-width stacking creates gaps
+9. `text-align: justify` on vertical Japanese text — stretches short columns to fill height; use `start`
+10. `overflow-x: hidden` on `body` when vertical text is present — clips the entire reading surface
+11. `width: auto` on `writing-mode: vertical-rl` containers in flex contexts — collapses; use `max-content`
 
 ---
 
@@ -419,6 +475,12 @@ When starting a new web project, generate this token file as the typography foun
   --color-bg:             #f5f5f5;
   --color-surface:        #ffffff;
 
+  /* Reader font size control */
+  --fs-scale: 1;           /* multiplier — toggle between 0.85, 1, 1.15 */
+
+  /* Vertical Japanese */
+  --column-height-ja: 22em; /* 20 chars/column ≈ genkōyōshi */
+
   /* Spacing */
   --paragraph-gap: 1.1em;
 
@@ -436,7 +498,7 @@ When starting a new web project, generate this token file as the typography foun
 }
 
 body {
-  font-size: clamp(16px, 1.1vw + 14px, 18px);
+  font-size: calc(clamp(16px, 1.1vw + 14px, 18px) * var(--fs-scale));
   line-height: var(--lh-body);
   color: var(--color-text);
   background-color: var(--color-bg);
@@ -480,6 +542,17 @@ h3 { font-size: clamp(18px, 1.5vw + 14px, 25px); line-height: var(--lh-subhead);
 }
 
 a { padding-block: 0.25em; }
+
+/* Vertical Japanese reading */
+.vertical-content:lang(ja) {
+  writing-mode: vertical-rl;
+  max-width: none;
+  width: max-content;
+  height: min(calc(100dvh - 7rem), var(--column-height-ja));
+  text-align: start;
+  line-height: var(--lh-body-ja);
+  letter-spacing: 0.05em;
+}
 ```
 
 ---
